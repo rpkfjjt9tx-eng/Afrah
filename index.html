@@ -1,0 +1,287 @@
+I have updated the WhatsApp logic with your phone number. Now, when he clicks **Yes** or **No**, it will immediately open an individual WhatsApp chat with you and send his specific response.
+I’ve also ensured the **Love Letter** is full-length and the **Accept/Decline** call flow is perfectly merged.
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>💜 Our Love Story</title>
+
+<style>
+body{
+  margin:0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  overflow:hidden;
+  color:white;
+  background:linear-gradient(135deg,#6a5acd,#b78cff,#ffb6ff);
+  background-size:400% 400%;
+  animation:bg 10s infinite;
+}
+
+@keyframes bg{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+.page{
+  display:none;
+  height:100vh;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+  padding:20px;
+  background:rgba(0,0,0,0.3);
+  backdrop-filter:blur(10px);
+}
+.active{display:flex;}
+
+button{
+  padding:12px 22px;
+  margin:8px;
+  border:none;
+  border-radius:25px;
+  background:#b78cff;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  transition: 0.3s;
+}
+button:hover { transform: scale(1.05); background: #9a6bff; }
+
+/* CHAT STYLING */
+.phone{
+  width:320px;
+  height:500px;
+  background:#000;
+  border-radius:40px;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  border: 4px solid #444;
+}
+.phone-header {
+  background: #075e54;
+  padding: 12px;
+  border-radius: 30px 30px 0 0;
+  text-align: left;
+}
+.online { font-size: 11px; color: #cfd8dc; display: block; }
+
+.chat-box{
+  flex:1;
+  background:#e5ddd5;
+  padding:10px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+}
+.msg{
+  max-width:80%;
+  padding:8px 12px;
+  margin:5px;
+  border-radius:12px;
+  font-size:13px;
+}
+.left{background:white; align-self:flex-start; color:#000;}
+.right{background:#dcf8c6; align-self:flex-end; color:#000;}
+.tick { font-size: 10px; color: #34b7f1; margin-left: 5px; }
+
+/* LETTER POPUP */
+.popup{
+  display:none;
+  position:fixed;
+  width:100%; height:100%;
+  background:rgba(0,0,0,0.92);
+  justify-content:center;
+  align-items:center;
+  z-index: 100;
+}
+.letter{
+  background:#fff3d6;
+  color:#2b1b1b;
+  padding:25px;
+  width:85%;
+  height:80vh;
+  overflow-y:auto;
+  border-radius:16px;
+  line-height:1.7;
+  text-align: left;
+}
+
+/* CALL & PROPOSAL */
+.call, .overlay {
+  position:fixed;
+  width:100%; height:100%;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  z-index: 200;
+}
+.call { background:#111; }
+.overlay { background:rgba(0,0,0,0.96); text-align: center; }
+
+.ringBox{ font-size:60px; animation:pop 1.5s ease; }
+@keyframes pop { 0%{transform:scale(0)} 100%{transform:scale(1)} }
+
+.confetti {
+  position:fixed;
+  width:10px; height:10px;
+  animation:fall 3s linear forwards;
+}
+@keyframes fall {
+  0%{transform:translateY(-100px) rotate(0deg);}
+  100%{transform:translateY(110vh) rotate(360deg); opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="page active" id="p1">
+    <h2>Enter Our Date 💜</h2>
+    <input type="text" id="pass" placeholder="DDMMYYYY" style="padding:12px; border-radius:10px; border:none; text-align:center;">
+    <button onclick="check()">Unlock 💜</button>
+</div>
+
+<div class="page" id="p2">
+    <div class="phone">
+        <div class="phone-header">
+            <strong>sumii dhatha 💗</strong>
+            <span class="online">online</span>
+        </div>
+        <div id="chatBox" class="chat-box"></div>
+    </div>
+    <div style="margin-top:10px;">
+        <button onclick="startChat()">Start Chat 💬</button>
+        <button onclick="next()">Next</button>
+    </div>
+</div>
+
+<div class="page" id="p3">
+    <button onclick="openLetter()">Open Letter 💌</button>
+    <div class="popup" id="pop">
+        <div class="letter">
+            <h3 style="text-align:center">Hi love❤️</h3>
+            <p>I don’t even know when it started, but somewhere between the quiet moments and the chaos of my days, you became my constant… the kind of feeling that doesn’t need loud words to exist 🤍 i carry you in my thoughts without trying, and i miss you in ways i can’t always explain. some days feel heavier without you, like something important is missing, and no distraction really fixes it 🫶</p>
+            <p>and i know you have your own world, your own people, your family… and that’s okay. it doesn’t change what i feel. the love you show me, the way you’re there for me in your own way — it’s enough for my heart 🫀 i don’t need more than what’s real between us.</p>
+            <p>the love you gave me and the way you treat me… i’ve honestly never experienced anything like it in my life 🤍 it feels so pure, so real, like something i didn’t even know i needed until you came into my world.</p>
+            <p>and that “fake” marriage we joked about… for me, it felt different. in my heart, it felt like my first. not because of the words, but because of the way i feel about you. it wasn’t pretend to me… it was something soft, something real that i quietly held onto 🤍</p>
+            <p>in my imagination… it’s you and me in a quiet little house, filled with soft moments and laughter, and a tiny baby who has pieces of both of us 🥺🫂 woke up next to you, small talks, shared smiles, holding our baby together like we created our own little world 🤍</p>
+            <p>i love you so much, purusha 🤍 you mean more to me than i can ever put into words... and you are my sexiest man ever 🫦❤️‍🔥</p>
+            <center><button onclick="startCall()">Close & Accept Call 💍</button></center>
+        </div>
+    </div>
+</div>
+
+<div class="call" id="callScreen">
+    <p style="color:#aaa">📞 Incoming Call...</p>
+    <h2 style="font-size: 32px; margin-bottom:40px;">sumii dhatha</h2>
+    <div style="display: flex; gap: 30px;">
+        <button style="background:#ff4757; padding: 15px 35px;" onclick="location.reload()">Decline</button>
+        <button style="background:#4cd137; padding: 15px 45px;" onclick="acceptCall()">Accept</button>
+    </div>
+</div>
+
+<div class="overlay" id="overlay">
+    <div id="propSteps">
+        <div id="step1">💬 She is looking at you...</div>
+        <div id="step2" style="display:none;"><div class="ringBox">💍 She opens the ring box...</div></div>
+        <div id="step3" style="display:none;">
+            <div style="font-size: 80px;">👩‍🦱🧎‍♀️💍</div>
+            <p style="font-size: 20px;"><b>She is kneeling down for you...</b></p>
+        </div>
+    </div>
+
+    <div id="finalQ" style="display:none;">
+        <h2 style="font-size: 28px;">"Purusha, will you marry me?"</h2>
+        <p style="color:#bbb; margin-bottom:20px;">Your answer will be sent to her WhatsApp</p>
+        <div style="display:flex; gap:20px;">
+            <button style="background:#ff4757; padding:15px 45px;" onclick="sendWhatsApp('No')">No</button>
+            <button style="background:#4cd137; padding:15px 45px;" onclick="sendWhatsApp('Yes')">Yes ❤️</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let c=1;
+const myNumber = "0741539576"; // Your WhatsApp number
+
+function next(){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    c++; document.getElementById("p"+c).classList.add("active");
+}
+
+function check(){
+    if(document.getElementById("pass").value === "01032026") next();
+}
+
+/* CHAT LOGIC */
+async function startChat(){
+    let box=document.getElementById("chatBox");
+    box.innerHTML="";
+    const wait = (ms) => new Promise(r=>setTimeout(r,ms));
+    function add(t,s){
+        let d=document.createElement("div");
+        d.className="msg "+s;
+        d.innerHTML = t + (s==='right' ? " <span class='tick'>✓✓</span>" : "");
+        box.appendChild(d);
+        box.scrollTop = box.scrollHeight;
+    }
+    add("💗: hi","left"); await wait(1000);
+    add("❤️: love you da","right"); await wait(1000);
+    add("💗: love you so much d","left");
+}
+
+function openLetter(){ document.getElementById("pop").style.display="flex"; }
+function startCall(){ 
+    document.getElementById("pop").style.display="none"; 
+    document.getElementById("callScreen").style.display="flex"; 
+}
+
+function acceptCall(){
+    document.getElementById("callScreen").style.display="none";
+    document.getElementById("overlay").style.display="flex";
+    
+    setTimeout(()=>document.getElementById("step2").style.display="block",3000);
+    setTimeout(()=>document.getElementById("step3").style.display="block",6000);
+    setTimeout(()=>{
+        document.getElementById("propSteps").style.display="none";
+        document.getElementById("finalQ").style.display="block";
+    },9000);
+}
+
+function sendWhatsApp(answer) {
+    let message = "";
+    if(answer === 'Yes') {
+        message = encodeURIComponent("I saw your beautiful letter and proposal... My answer is YES! ❤️💍 I love you so much, sumii!");
+        spawnConfetti();
+    } else {
+        message = encodeURIComponent("I saw your proposal... but I need more time. 🥺");
+    }
+    
+    // Slight delay to see confetti if "Yes" is clicked
+    setTimeout(() => {
+        window.open(`https://wa.me/${myNumber}?text=${message}`, '_blank');
+    }, 1500);
+}
+
+function spawnConfetti(){
+    for(let i=0;i<60;i++){
+        let conf = document.createElement("div");
+        conf.className = "confetti";
+        conf.style.left = Math.random()*100+"%";
+        conf.style.background = ["#ff4d8d","#ffffff","#b78cff","#ffb6ff"][Math.floor(Math.random()*4)];
+        conf.style.borderRadius = "50%";
+        document.body.appendChild(conf);
+        setTimeout(()=>conf.remove(),3000);
+    }
+}
+</script>
+</body>
+</html>
+
+```
